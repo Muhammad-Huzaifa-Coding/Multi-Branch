@@ -1,0 +1,39 @@
+name: Multi-Branch Deployment
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Run Tests
+        run: |
+          echo "Running unit tests..."
+          echo "All tests passed successfully! ✅"
+
+      # 🚀 1. Production Deployment (Sirf tab chalega jab main branch par push hoga)
+      - name: Deploy to Production
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          echo "🚀 Connecting to Production Server..."
+          echo "Main branch code is now Live on Production!"
+
+      # 🧪 2. QA Deployment (Sirf tab chalega jab dev branch par push hoga)
+      - name: Deploy to QA
+        if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+        run: |
+          echo "🧪 Connecting to QA Server..."
+          echo "Dev branch code is now Live on QA Environment!"
+
+      # ❌ 3. Pull Request Notification (Agar PR hai toh deployment skip hogi)
+      - name: PR Status Check
+        if: github.event_name == 'pull_request'
+        run: |
+          echo "❌ Pull Request detected: Skipping deployment steps."
